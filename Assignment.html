@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculators - BMI & Electricity Bill</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #f59e0b;
+            --primary-orange-hover: #d97706;
+            --secondary-orange: #fbbf24;
+            --bg-gradient-start: #fdfbfb;
+            --bg-gradient-end: #ebedee;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #d1d5db;
+            
+            /* Status Colors */
+            --color-underweight: #3b82f6; /* Blue */
+            --color-normal: #10b981;      /* Green */
+            --color-overweight: #f59e0b;  /* Orange */
+            --color-obesity: #ef4444;     /* Red */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: var(--text-dark);
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            max-width: 1000px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(209, 213, 219, 0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            background: #ffffff;
+        }
+
+        legend {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            padding: 0 0.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 1.2rem;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-orange);
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-orange-hover);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-orange);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-orange);
+        }
+
+        .results {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .results p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+            transition: color 0.3s ease;
+        }
+
+        .hint-text {
+            color: #9ca3af !important;
+            font-weight: 400 !important;
+            font-size: 0.9rem !important;
+        }
+        
+        .result-value {
+            font-size: 1.5rem !important;
+            transition: all 0.4s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- ============================================== -->
+        <!-- 1. BMI Calculator Section                      -->
+        <!-- ============================================== -->
+        <div class="card">
+            <h1>Calculate Your BMI</h1>
+            <fieldset>
+                <legend>Enter Your Details</legend>
+                
+                <div class="input-group">
+                    <label for="weight">Weight (kg):</label>
+                    <input type="number" id="weight" placeholder="e.g. 65" min="1" step="any">
+                </div>
+                
+                <div class="input-group">
+                    <label for="height">Height (cm):</label>
+                    <input type="number" id="height" placeholder="e.g. 165" min="1" step="any">
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn-primary" onclick="handleCalculateBMI()">CALCULATE BMI</button>
+                    <button class="btn-secondary" onclick="resetBMIForm()">Reset</button>
+                </div>
+                
+                <!-- Result Area -->
+                <div class="results" id="bmiResultContainer">
+                    <p id="bmiValue" class="hint-text">Fill the form to view the BMI.. Here!</p>
+                    <p id="bmiDescription" class="hint-text">Your health status.. Here!</p>
+                </div>
+
+            </fieldset>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 3. Electricity Bill Calculator Section         -->
+        <!-- ============================================== -->
+        <div class="card">
+            <h1>Electricity Bill Calculator</h1>
+            <fieldset>
+                <legend>Enter Consumption Details</legend>
+                
+                <div class="input-group">
+                    <label for="units">Consumed Units (KWh):</label>
+                    <input type="number" id="units" placeholder="e.g. 250" min="0" step="any">
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn-primary" onclick="handleCalculateBill()">SUBMIT UNITS</button>
+                    <button class="btn-secondary" onclick="resetBillForm()">Reset</button>
+                </div>
+                
+                <!-- Result Area -->
+                <div class="results">
+                    <p id="billResult" class="hint-text">Enter units to calculate your bill.</p>
+                </div>
+
+            </fieldset>
+        </div>
+
+    </div>
+
+    <script>
+        /* ======================================================= */
+        /* Part 2: JavaScript Functions for BMI Calculator         */
+        /* ======================================================= */
+
+        // 2(a) Function to check whether input fields are empty or not
+        function isBMIInputValid(weight, height) {
+            if (weight === "" || height === "") {
+                alert("Please fill in both Weight and Height fields.");
+                return false;
+            }
+            if (parseFloat(weight) <= 0 || parseFloat(height) <= 0) {
+                alert("Please enter valid positive numbers for Weight and Height.");
+                return false;
+            }
+            return true;
+        }
+
+        // 2(b) Function to calculate the BMI based on user inputs
+        function calculateBMI(weight, height) {
+            // Formula: BMI = weight(kg) / height(m)^2
+            // Since input height is in cm, we divide it by 100 to convert to meters
+            let heightInMeters = height / 100;
+            let bmi = weight / (heightInMeters * heightInMeters);
+            return bmi;
+        }
+
+        // 2(c) Function to view the BMI result at the end of the form
+        function viewBMIResult(bmi) {
+            let valueElement = document.getElementById("bmiValue");
+            let descElement = document.getElementById("bmiDescription");
+
+            // Remove hint styling to display actual results
+            valueElement.classList.remove("hint-text");
+            descElement.classList.remove("hint-text");
+
+            // Display the precise BMI value
+            valueElement.classList.add("result-value");
+            valueElement.innerText = bmi.toFixed(3);
+            valueElement.style.color = "var(--text-dark)";
+
+            // Determine status and color based on conditions
+            if (bmi < 18.5) {
+                descElement.innerText = "Underweight";
+                descElement.style.color = "var(--color-underweight)";
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                descElement.innerText = "Normal (healthy weight)";
+                descElement.style.color = "var(--color-normal)";
+            } else if (bmi >= 25.0 && bmi <= 29.9) {
+                descElement.innerText = "Overweight";
+                descElement.style.color = "var(--color-overweight)";
+            } else {
+                descElement.innerText = "Obesity";
+                descElement.style.color = "var(--color-obesity)";
+            }
+        }
+
+        // Main handler called when "CALCULATE BMI" is clicked
+        function handleCalculateBMI() {
+            let weightInput = document.getElementById("weight").value;
+            let heightInput = document.getElementById("height").value;
+
+            // Step a: Verify empty or invalid inputs
+            if (!isBMIInputValid(weightInput, heightInput)) {
+                return; // Stop execution if inputs are invalid
+            }
+
+            // Step b: Calculate BMI
+            let bmiResult = calculateBMI(parseFloat(weightInput), parseFloat(heightInput));
+
+            // Step c: View Result
+            viewBMIResult(bmiResult);
+        }
+
+        // Reset function for BMI form
+        function resetBMIForm() {
+            document.getElementById("weight").value = "";
+            document.getElementById("height").value = "";
+            
+            let valueElement = document.getElementById("bmiValue");
+            valueElement.innerText = "Fill the form to view the BMI.. Here!";
+            valueElement.className = "hint-text";
+            valueElement.style.color = "";
+
+            let descElement = document.getElementById("bmiDescription");
+            descElement.innerText = "Your health status.. Here!";
+            descElement.className = "hint-text";
+            descElement.style.color = "";
+        }
+
+
+        /* ======================================================= */
+        /* Part 3: JavaScript Functions for Electricity Bill       */
+        /* ======================================================= */
+
+        // 3(b) Function to verify that the input field is empty
+        function isBillInputValid(units) {
+            if (units === "") {
+                alert("Please enter the amount of consumed KWh units.");
+                return false;
+            }
+            if (parseFloat(units) < 0) {
+                alert("Consumed units cannot be negative.");
+                return false;
+            }
+            return true;
+        }
+
+        // 3(c) Function to calculate the bill based on tiers
+        function calculateBill(units) {
+            let totalBill = 0;
+            let remainingUnits = units;
+
+            // Tier 1: 1 to 100 units (Rs. 30/unit)
+            if (remainingUnits > 0) {
+                let block = Math.min(remainingUnits, 100);
+                totalBill += block * 30;
+                remainingUnits -= block;
+            }
+
+            // Tier 2: 101 to 200 units (Rs. 60/unit)
+            if (remainingUnits > 0) {
+                let block = Math.min(remainingUnits, 100); // Because 200 - 100 = 100 max in this tier
+                totalBill += block * 60;
+                remainingUnits -= block;
+            }
+
+            // Tier 3: 201 to 300 units (Rs. 120/unit)
+            if (remainingUnits > 0) {
+                let block = Math.min(remainingUnits, 100); // 300 - 200 = 100 max in this tier
+                totalBill += block * 120;
+                remainingUnits -= block;
+            }
+
+            // Tier 4: Above 300 units (Rs. 250/unit)
+            if (remainingUnits > 0) {
+                totalBill += remainingUnits * 250;
+            }
+
+            return totalBill;
+        }
+
+        // Main handler called when "SUBMIT UNITS" is clicked
+        function handleCalculateBill() {
+            let unitsInput = document.getElementById("units").value;
+
+            // Step b: Verify empty inputs
+            if (!isBillInputValid(unitsInput)) {
+                return;
+            }
+
+            // Step c: Calculate bill
+            let totalAmount = calculateBill(parseFloat(unitsInput));
+
+            // Step d: Show calculated total bill
+            let resultElement = document.getElementById("billResult");
+            resultElement.innerHTML = `<strong>Total Bill:</strong>  Rs. ${totalAmount.toFixed(2)}`;
+            resultElement.className = ""; // Remove hint styling
+            resultElement.style.color = "var(--text-dark)";
+            resultElement.classList.add("result-value");
+        }
+
+        // Reset function for Bill form
+        function resetBillForm() {
+            document.getElementById("units").value = "";
+            let resultElement = document.getElementById("billResult");
+            resultElement.innerText = "Enter units to calculate your bill.";
+            resultElement.className = "hint-text";
+            resultElement.style.color = "";
+        }
+    </script>
+</body>
+</html>
